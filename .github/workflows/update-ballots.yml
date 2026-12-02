@@ -1,0 +1,52 @@
+# Voting App — daily ballot updater
+name: Update ballots daily
+
+on:
+  schedule:
+    - cron: "0 7 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run — print ballots, save nothing"
+        type: boolean
+        default: true
+      bill_source:
+        description: "Where to pull bills from"
+        type: choice
+        options: [uk, us]
+        default: uk
+      max_bills:
+        description: "Max new ballots this run"
+        type: string
+        default: "5"
+
+permissions:
+  contents: read
+
+jobs:
+  update-ballots:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install the one dependency (Firebase)
+        run: npm install --no-audit --no-fund
+
+      - name: Run the 3-agent updater
+        run: node update-ballots.js
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          FIREBASE_DATABASE_URL: ${{ secrets.FIREBASE_DATABASE_URL }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          CONGRESS_API_KEY: ${{ secrets.CONGRESS_API_KEY }}
+          BILL_SOURCE: ${{ inputs.bill_source || 'uk' }}
+          MAX_BILLS_PER_RUN: ${{ inputs.max_bills || '5' }}
+          DRY_RUN: ${{ inputs.dry_run || 'false' }}
