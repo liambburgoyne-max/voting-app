@@ -38,11 +38,11 @@ const CONFIG = {
   billSource: (process.env.BILL_SOURCE || "uk").toLowerCase(),
   maxBills: Math.max(1, parseInt(process.env.MAX_BILLS_PER_RUN || "5", 10) || 5),
   dryRun: String(process.env.DRY_RUN || "").toLowerCase() === "true",
-  geminiSummaryModel: process.env.GEMINI_SUMMARY_MODEL || "gemini-2.0-flash-lite",
-  geminiBallotModel: process.env.GEMINI_BALLOT_MODEL || "gemini-2.0-flash",
-  groqModel: process.env.GROQ_MODEL || "llama-3.3-70b-versatile",
+  geminiSummaryModel: process.env.GEMINI_SUMMARY_MODEL || "gemini-3.5-flash-lite",
+  geminiBallotModel: process.env.GEMINI_BALLOT_MODEL || "gemini-3.5-flash-lite",
+  groqModel: process.env.GROQ_MODEL || "openai/gpt-oss-120b",
   openRouterModel:
-    process.env.OPENROUTER_MODEL || "meta-llama/llama-3.3-70b-instruct:free",
+    process.env.OPENROUTER_MODEL || "openai/gpt-oss-120b:free",
 };
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -51,7 +51,7 @@ async function fetchJson(url, options = {}, timeoutMs = 30000) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const res = await fetch(url, { ...options, signal: controller.signal });
+    const res = await fetch(url,{ ...options, signal: controller.signal });
     const text = await res.text();
     let data = null;
     try { data = text ? JSON.parse(text) : null; } catch { data = null; }
