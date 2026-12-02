@@ -1,0 +1,1 @@
+{"dependencies":{"firebase-admin":"^13.0.0"},"description":"Daily 3-agent updater that turns new bills into ballots in the Voting App's Firebase database.","engines":{"node":">=18"},"main":"update-ballots.js","name":"voting-app-updater","private":true,"scripts":{"dry-run":"DRY_RUN=true node update-ballots.js","start":"node update-ballots.js"},"version":"1.0.0"}
