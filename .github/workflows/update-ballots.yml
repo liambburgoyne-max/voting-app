@@ -19,10 +19,10 @@ on:
         type: boolean
         default: true
       bill_source:
-        description: "Where to pull bills from"
+        description: "Where to pull bills from (both = Ireland + UK in one run)"
         type: choice
-        options: [uk, us, ie]
-        default: ie
+        options: [uk, us, ie, both]
+        default: both
       max_bills:
         description: "Max new ballots this run"
         type: string
@@ -58,7 +58,7 @@ jobs:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           # --- Only needed for US bills ---
           CONGRESS_API_KEY: ${{ secrets.CONGRESS_API_KEY }}
-          # --- Run settings: manual inputs win, scheduled runs use ie / 5 ---
-          BILL_SOURCE: ${{ inputs.bill_source || 'ie' }}
+          # --- Run settings: manual inputs win, scheduled runs use both / 5 ---
+          BILL_SOURCE: ${{ inputs.bill_source || 'both' }}
           MAX_BILLS_PER_RUN: ${{ inputs.max_bills || '5' }}
           DRY_RUN: ${{ inputs.dry_run || 'false' }}
