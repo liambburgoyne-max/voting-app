@@ -1,10 +1,18 @@
 # Voting App — daily ballot updater
+# Put this file in your repo at exactly: .github/workflows/update-ballots.yml
+# It runs the 3-agent updater in update-ballots.js once a day, for free,
+# on GitHub Actions. You can also run it by hand: Actions tab > this
+# workflow > Run workflow.
+
 name: Update ballots daily
 
 on:
   schedule:
+    # 07:00 UTC every day. Change the numbers to change the time —
+    # format is "minute hour * * *", in UTC.
     - cron: "0 7 * * *"
   workflow_dispatch:
+    # The manual "Run workflow" button, with options for testing.
     inputs:
       dry_run:
         description: "Dry run — print ballots, save nothing"
@@ -13,8 +21,8 @@ on:
       bill_source:
         description: "Where to pull bills from"
         type: choice
-        options: [uk, us]
-        default: uk
+        options: [uk, us, ie]
+        default: ie
       max_bills:
         description: "Max new ballots this run"
         type: string
@@ -41,12 +49,16 @@ jobs:
       - name: Run the 3-agent updater
         run: node update-ballots.js
         env:
+          # --- AI agent keys (free tiers) ---
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          # --- Firebase write access ---
           FIREBASE_DATABASE_URL: ${{ secrets.FIREBASE_DATABASE_URL }}
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          # --- Only needed for US bills ---
           CONGRESS_API_KEY: ${{ secrets.CONGRESS_API_KEY }}
-          BILL_SOURCE: ${{ inputs.bill_source || 'uk' }}
+          # --- Run settings: manual inputs win, scheduled runs use ie / 5 ---
+          BILL_SOURCE: ${{ inputs.bill_source || 'ie' }}
           MAX_BILLS_PER_RUN: ${{ inputs.max_bills || '5' }}
           DRY_RUN: ${{ inputs.dry_run || 'false' }}
