@@ -1,0 +1,1106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Vote on the Issues</title>
+<style>
+  :root{
+    --bg:#eef1ec;
+    --surface:#ffffff;
+    --surface-2:#f6f7f4;
+    --ink:#17211b;
+    --muted:#5c6a60;
+    --line:#d8ded6;
+    --for:#166534;
+    --for-bg:#dcf0e2;
+    --against:#9f2d20;
+    --against-bg:#fbe3de;
+    --accent:#17211b;
+    --accent-ink:#ffffff;
+    --gold:#b7791f;
+    --radius:14px;
+    --shadow:0 1px 2px rgba(20,30,22,.06), 0 8px 24px rgba(20,30,22,.06);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#111613;
+      --surface:#1b221d;
+      --surface-2:#232b25;
+      --ink:#e9efe9;
+      --muted:#9fb0a2;
+      --line:#334037;
+      --for:#4ade80;
+      --for-bg:#14301f;
+      --against:#f28b7a;
+      --against-bg:#3a1e19;
+      --accent:#e9efe9;
+      --accent-ink:#17211b;
+      --gold:#e3b341;
+      --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family: ui-sans-system, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height:1.5;
+  }
+  button, input, textarea, select{font:inherit}
+  button, [role="button"], select, input:not([type="checkbox"]){min-height:44px}
+  .wrap{max-width:760px;margin:0 auto;padding:28px 18px 56px}
+  /* Header */
+  .eyebrow{
+    font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--muted);font-weight:700;margin:0 0 10px;
+    display:flex;align-items:center;gap:10px;
+  }
+  .eyebrow::before{content:"";width:28px;height:2px;background:var(--gold);display:inline-block}
+  h1{
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight:700;
+    font-size:clamp(34px, 7vw, 52px);
+    line-height:1.05;
+    letter-spacing:-.02em;
+    margin:0 0 12px;
+  }
+  .lede{font-size:17px;color:var(--muted);max-width:56ch;margin:0 0 22px}
+  .lede strong{color:var(--ink)}
+  /* Stats + actions bar */
+  .bar{
+    display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;justify-content:space-between;
+    margin-bottom:22px;
+  }
+  .stats{display:flex;gap:8px;flex-wrap:wrap}
+  .stat{
+    background:var(--surface);border:1px solid var(--line);border-radius:999px;
+    padding:8px 14px;font-size:14px;display:flex;gap:7px;align-items:baseline;
+  }
+  .stat b{font-size:16px}
+  .stat span{color:var(--muted)}
+  .stat.sync{align-items:center}
+  .stat.sync .dot{
+    width:9px;height:9px;border-radius:50%;background:var(--gold);flex:none;
+    align-self:center;
+  }
+  .stat.sync.live .dot{background:var(--for)}
+  .stat.sync.offline .dot{background:var(--against)}
+  .btn{
+    border:1px solid var(--line);background:var(--surface);color:var(--ink);
+    border-radius:999px;padding:10px 16px;font-weight:600;cursor:pointer;
+    display:inline-flex;align-items:center;gap:8px;justify-content:center;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn-reset-all{color:var(--against);border-color:var(--line)}
+  .btn-reset-all:disabled{opacity:.45;cursor:default}
+  /* Notice */
+  .notice{
+    border:1px solid var(--against);background:var(--against-bg);color:var(--ink);
+    border-radius:var(--radius);padding:14px 16px;margin-bottom:22px;font-size:15px;
+  }
+  .notice b{color:var(--against)}
+  /* Add issue */
+  .panel{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:18px;margin-bottom:26px;
+  }
+  .panel h2{
+    font-family: Georgia, serif;font-size:21px;margin:0 0 4px;letter-spacing:-.01em;
+  }
+  .panel p.hint{margin:0 0 14px;color:var(--muted);font-size:14px}
+  label{display:block;font-size:13px;font-weight:700;letter-spacing:.02em;margin:12px 0 6px}
+  label:first-of-type{margin-top:0}
+  input[type="text"], textarea{
+    width:100%;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);
+    color:var(--ink);padding:11px 12px;outline:none;
+  }
+  textarea{min-height:84px;resize:vertical}
+  input[type="text"]:focus, textarea:focus{border-color:var(--for);box-shadow:0 0 0 3px var(--for-bg)}
+  .btn-primary{
+    background:var(--accent);color:var(--accent-ink);border-color:var(--accent);
+    width:100%;margin-top:14px;border-radius:10px;padding:12px 16px;
+  }
+  .btn-primary:disabled{opacity:.45;cursor:default}
+  .form-error{color:var(--against);font-size:14px;margin:10px 0 0;display:none}
+  /* Issues */
+  .section-head{
+    display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:6px 0 12px;
+  }
+  .section-head h2{font-family:Georgia,serif;font-size:24px;margin:0}
+  .section-head span{color:var(--muted);font-size:14px}
+  .issue{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:18px;margin-bottom:14px;
+  }
+  .issue-top{display:flex;gap:10px;justify-content:space-between;align-items:flex-start}
+  .issue h3{font-size:19px;line-height:1.3;margin:0 0 6px;letter-spacing:-.01em}
+  .issue .summary{color:var(--muted);font-size:15px;margin:0 0 16px;max-width:62ch}
+  .tag{
+    flex:none;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+    border:1px solid var(--line);border-radius:999px;padding:5px 9px;color:var(--muted);
+    margin-top:2px;
+  }
+  .tag.yours{color:var(--gold);border-color:var(--gold)}
+  /* Bill-progress timeline: a line across the card, green up to where the
+     bill has been, a green circle on the stage it is at now, the rest grey. */
+  .timeline{margin:0 0 16px}
+  .tl-flag{margin:0 0 12px;padding:8px 10px;border-radius:10px;background:var(--for-bg);font-size:12px;line-height:1.35;color:var(--muted)}
+  .tl-flag b{color:var(--ink,inherit)}
+  .timeline .tl-house{font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--muted);margin:0 0 10px}
+  .timeline .tl-house b{color:var(--for)}
+  .timeline .tl-track{position:relative;height:4px;border-radius:999px;background:var(--line);margin:0 7px}
+  .timeline .tl-fill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--for);width:0%}
+  .timeline .tl-dots{display:flex;justify-content:space-between;margin:-9px 0 0;position:relative}
+  .timeline .tl-dot{width:14px;height:14px;border-radius:50%;background:var(--surface);border:2px solid var(--line);flex:none;padding:0}
+  .timeline .tl-dot.done{background:var(--for);border-color:var(--for)}
+  .timeline .tl-dot.current{background:var(--for);border-color:var(--for);box-shadow:0 0 0 4px var(--for-bg);width:16px;height:16px;margin-top:-1px}
+  /* Dots are buttons (tappable) only on ballots that carry stageOutcomes
+     data — see timelineBarHtml. Buttons get a pointer cursor and a
+     visible keyboard focus ring. The appearance/min-size resets keep a
+     <button> dot a true circle like the old <span> dots — without them
+     the browser's default button styling stretches it into an oval. */
+  button.tl-dot{cursor:pointer;appearance:none;-webkit-appearance:none;min-width:0;min-height:0;line-height:0;font-size:0}
+  button.tl-dot.current{width:16px;height:16px}
+  button.tl-dot:focus-visible{outline:2px solid var(--for);outline-offset:2px}
+  /* Stage-outcome line under the timeline, shown when a dot is tapped. */
+  .tl-outcome{font-size:13px;color:var(--muted);margin:10px 0 0;line-height:1.45}
+  .tl-outcome b{color:var(--ink)}
+  .tl-outcome .tl-outcome-current{color:var(--for);font-weight:700}
+  .tl-outcome a{color:var(--for);font-weight:700}
+  .timeline .tl-labels{display:flex;justify-content:space-between;margin-top:7px}
+  .timeline .tl-labels span{flex:1;text-align:center;font-size:10.5px;line-height:1.25;color:var(--muted)}
+  .timeline .tl-labels span:first-child{text-align:left}
+  .timeline .tl-labels span:last-child{text-align:right}
+  .timeline .tl-labels span.done{color:var(--muted)}
+  .timeline .tl-labels span.current{color:var(--for);font-weight:800}
+  /* "No movement" stale note: plain muted text, one line under the timeline. */
+  .stale-note{font-size:13px;color:var(--muted);margin:0 0 14px}
+  /* Tally */
+  .tally{margin-bottom:14px}
+  .tally-track{
+    height:12px;border-radius:999px;background:var(--against-bg);overflow:hidden;display:flex;
+    border:1px solid var(--line);
+  }
+  .tally-track.empty{background:var(--surface-2)}
+  .tally-for{background:var(--for);height:100%;transition:width .35s ease}
+  .tally-meta{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-top:7px;color:var(--muted);flex-wrap:wrap}
+  .tally-meta b{color:var(--ink)}
+  .tally-meta .for-t{color:var(--for);font-weight:700}
+  .tally-meta .against-t{color:var(--against);font-weight:700}
+  /* Vote buttons */
+  .vote-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media (max-width:420px){.vote-row{grid-template-columns:1fr 1fr}}
+  .vote-btn{
+    border-radius:10px;padding:12px 10px;font-weight:800;font-size:16px;cursor:pointer;
+    border:2px solid var(--line);background:var(--surface-2);color:var(--ink);
+    display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;
+  }
+  .vote-btn .count{font-weight:700;font-size:14px;opacity:.75}
+  .vote-btn.for:hover{border-color:var(--for)}
+  .vote-btn.against:hover{border-color:var(--against)}
+  .vote-btn.for.selected{background:var(--for);border-color:var(--for);color:#fff}
+  .vote-btn.against.selected{background:var(--against);border-color:var(--against);color:#fff}
+  @media (prefers-color-scheme: dark){
+    .vote-btn.for.selected{color:#0d1f13}
+    .vote-btn.against.selected{color:#2a0f0a}
+  }
+  .your-vote{
+    display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
+    margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);
+  }
+  .your-vote .status{font-size:14px}
+  .your-vote .status b.for{color:var(--for)}
+  .your-vote .status b.against{color:var(--against)}
+  .btn-reset{
+    color:var(--against);border-color:var(--line);background:transparent;
+    padding:8px 14px;font-size:14px;min-height:40px;
+  }
+  .btn-remove{
+    color:var(--muted);border:none;background:transparent;padding:8px 10px;font-size:13px;min-height:40px;cursor:pointer;text-decoration:underline;
+  }
+  .empty{
+    border:1.5px dashed var(--line);border-radius:var(--radius);padding:28px 18px;text-align:center;color:var(--muted);
+    background:var(--surface);
+  }
+  footer{margin-top:30px;color:var(--muted);font-size:13px;text-align:center}
+  .toast{
+    position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);
+    background:var(--accent);color:var(--accent-ink);padding:11px 18px;border-radius:999px;
+    font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.25s ease;max-width:90vw;text-align:center;
+    box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:20;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important}
+  }
+  /* Detail view: a panel over the page, opened by tapping a ballot card.
+     The card list itself is unchanged. */
+  .modal-backdrop{
+    position:fixed;inset:0;background:rgba(10,16,12,.55);z-index:30;
+    display:flex;align-items:flex-end;justify-content:center;padding:0;
+  }
+  /* display:flex above would override the hidden attribute, leaving the dimmed
+     backdrop covering the page on load. This keeps it closed until opened. */
+  .modal-backdrop[hidden]{display:none}
+  @media (min-width:640px){
+    .modal-backdrop{align-items:center;padding:24px}
+  }
+  .modal{
+    background:var(--surface);color:var(--ink);width:100%;max-width:640px;
+    max-height:88vh;overflow-y:auto;border-radius:18px 18px 0 0;
+    padding:20px 20px 28px;box-shadow:0 20px 60px rgba(0,0,0,.35);
+  }
+  @media (min-width:640px){
+    .modal{border-radius:var(--radius)}
+  }
+  .modal-close{
+    float:right;border:1px solid var(--line);background:var(--surface-2);
+    color:var(--ink);border-radius:999px;width:44px;height:44px;min-height:44px;
+    font-size:22px;line-height:1;cursor:pointer;margin:-4px -4px 8px 12px;
+  }
+  .modal h2{
+    font-family:Georgia,serif;font-size:24px;line-height:1.25;margin:0 0 10px;
+    letter-spacing:-.01em;
+  }
+  .modal .summary{color:var(--muted);font-size:15px;margin:0 0 14px;max-width:62ch}
+  .modal .detail{font-size:15px;margin:0 0 14px;max-width:62ch}
+  .modal .detail-bullets{font-size:15px;margin:0 0 14px;padding-left:20px;max-width:62ch}
+  .modal .detail-bullets li{margin:0 0 6px}
+  .modal .detail-label{
+    font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--muted);margin:0 0 4px;
+  }
+  .modal .sponsor{font-size:14px;color:var(--muted);margin:0 0 14px}
+  .modal .source{font-size:14px;color:var(--muted);margin:16px 0 0}
+  .modal .source a{color:var(--for);font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="eyebrow">Have your say</p>
+  <h1>Vote on the issues</h1>
+  <p class="lede">Read each issue in plain English, then tap <strong>For</strong> or <strong>Against</strong>. The tallies are <strong>shared</strong> — everyone who opens this link sees the same counts, updating live. You get one vote per issue, and you can change it, or reset it, any time.</p>
+
+  <div class="bar">
+    <div class="stats" aria-live="polite">
+      <div class="stat"><b id="statIssues">0</b><span>issues</span></div>
+      <div class="stat"><b id="statCast">0</b><span>votes you've cast</span></div>
+      <div class="stat"><b id="statTotal">0</b><span>total votes</span></div>
+      <div class="stat sync" id="syncStat"><span class="dot" aria-hidden="true"></span><span id="syncText">Connecting…</span></div>
+    </div>
+    <button class="btn btn-reset-all" id="resetAllBtn" type="button">Reset all votes</button>
+  </div>
+
+  <div class="notice" id="loadNotice" hidden>
+    <b>Couldn't reach the shared ballot.</b> Your votes can't be saved or loaded right now — check your connection and reload the page.
+  </div>
+
+  <div class="section-head">
+    <h2>On the ballot</h2>
+    <span id="ballotCount"></span>
+  </div>
+
+  <div id="issueList"></div>
+  <div class="empty" id="loadingState">Loading the shared ballot…</div>
+  <div class="empty" id="emptyState" hidden>
+    Nothing on the ballot yet.
+  </div>
+
+  <footer>One vote per person per issue. Tallies are shared — everyone opening this link sees the same counts, updated live. Tap Reset vote on any issue to take your vote back.</footer>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<div class="modal-backdrop" id="modalBackdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button class="modal-close" id="modalCloseBtn" type="button" aria-label="Close">×</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  var DB_URL = "https://voting-app-5041a-default-rtdb.firebaseio.com";
+
+  // Starter ballot — written to /issues the first time the shared ballot is opened.
+  var STARTERS = [
+    {
+      id: "i1", sortKey: 100,
+      title: "Should the town give free bus passes to everyone under 18?",
+      summary: "Young people would ride local buses for free. The council would pay the bus company for the lost fares, funded from the transport budget."
+    },
+    {
+      id: "i2", sortKey: 200,
+      title: "Should new homes have to be built with solar panels?",
+      summary: "Every newly built house would need rooftop solar panels fitted before it can be sold. It adds to the build cost, but lowers the owner's energy bills from day one."
+    },
+    {
+      id: "i3", sortKey: 300,
+      title: "Should the local library open on Sundays?",
+      summary: "The library is currently closed on Sundays. This would fund Sunday opening hours, paid for by slightly shorter hours on weekday evenings."
+    }
+  ];
+
+  // This browser's voter ID. Each person's vote is stored in the shared
+  // database at /votes/{issueId}/{voterId}, so the ID is all that is kept
+  // on this device — the votes themselves live in Firebase.
+  var voterId = null;
+  try {
+    voterId = window.localStorage.getItem("voting-app-voter-id");
+    if (!voterId) {
+      voterId = "v_" + Date.now().toString(36) + "_" +
+        Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 10);
+      window.localStorage.setItem("voting-app-voter-id", voterId);
+    }
+  } catch (e) {
+    voterId = "v_session_" + Math.random().toString(36).slice(2, 12);
+  }
+
+  var listEl = document.getElementById("issueList");
+  var emptyEl = document.getElementById("emptyState");
+  var loadingEl = document.getElementById("loadingState");
+  var noticeEl = document.getElementById("loadNotice");
+  var syncStatEl = document.getElementById("syncStat");
+  var syncTextEl = document.getElementById("syncText");
+  var toastEl = document.getElementById("toast");
+  var toastTimer = null;
+
+  var issuesData = null;   // object from /issues, null until first snapshot
+  var votesData = null;    // object from /votes,  null until first snapshot
+  var db = null;
+  var seedAttempted = false;
+
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove("show"); }, 2400);
+  }
+
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+
+  function loaded(){ return issuesData !== null && votesData !== null; }
+
+  // Build the display list: issues joined with tallies counted from the
+  // individual vote records at /votes/{issueId}/{voterId}.
+  function buildIssues(){
+    var out = [];
+    if (!issuesData) return out;
+    Object.keys(issuesData).forEach(function(id){
+      var raw = issuesData[id] || {};
+      var issueVotes = (votesData && votesData[id]) || {};
+      var f = 0, a = 0;
+      Object.keys(issueVotes).forEach(function(vid){
+        if (issueVotes[vid] === "for") f++;
+        else if (issueVotes[vid] === "against") a++;
+      });
+      var mine = issueVotes[voterId];
+      out.push({
+        id: id,
+        title: raw.title || "",
+        summary: raw.summary || "",
+        custom: !!raw.custom,
+        mine: raw.createdBy === voterId,
+        sortKey: (typeof raw.sortKey === "number") ? raw.sortKey : 0,
+        // Bill-progress timeline fields (AI ballots only; old starters and
+        // custom issues have none, and then no timeline is shown).
+        stage: raw.stage || "",
+        stageHouse: raw.stageHouse || "",
+        originatingHouse: raw.originatingHouse || "",
+        billType: (typeof raw.billType === "number") ? raw.billType : null,
+        sourceCountry: raw.sourceCountry || "",
+        source: raw.source || "",
+        sourceUrl: raw.sourceUrl || "",
+        // Detail view fields (saved by the updater; older ballots may lack them).
+        detail: raw.detail || "",
+        plainDetail: raw.plainDetail || "",
+        sponsor: raw.sponsor || "",
+        // "No movement" stale flag (saved by the updater; older ballots may lack it).
+        lastMovement: raw.lastMovement || "",
+        stale: !!raw.stale,
+        isAct: !!raw.isAct,
+        // Stage outcomes (saved by the updater; older ballots may lack
+        // them): [{ stage, house, prog, date, outcome, forVotes,
+        // againstVotes }]. Ballots without them keep today's
+        // timeline exactly — their dots are not tappable.
+        stageOutcomes: Array.isArray(raw.stageOutcomes)
+          ? raw.stageOutcomes.filter(function(o){ return o && o.stage && o.outcome; })
+          : [],
+        votesFor: f,
+        votesAgainst: a,
+        myVote: (mine === "for" || mine === "against") ? mine : null
+      });
+    });
+    out.sort(function(x, y){ return x.sortKey - y.sortKey; });
+    return out;
+  }
+
+  // Bill-progress timeline. Steps per country (the full route through
+  // one House, then the other House, then signing into law):
+  //   UK: 1st reading, 2nd reading, Committee, Report, 3rd reading,
+  //       Other House, Royal Assent
+  //   Ireland: 1st Stage, 2nd Stage, 3rd Stage (Committee), 4th Stage
+  //       (Report), 5th Stage (Final), Other House, President signs
+  // The saved stage string is matched case-insensitively. If the bill is
+  // already in its second House, the first House is shown as done and the
+  // real stage in the second House is the current one (v5 fix). If the stage
+  // cannot be matched, or there is no stage data at all, no timeline
+  // is shown — the card is left exactly as before.
+  var TIMELINES = {
+    uk: ["1st reading", "2nd reading", "Committee stage", "Report stage", "3rd reading", "Other House", "Royal Assent"],
+    ie: ["1st Stage", "2nd Stage", "3rd Stage (Committee)", "4th Stage (Report)", "5th Stage (Final)", "Other House", "President signs"]
+  };
+  var TIMELINE_SHORT = {
+    uk: ["1st", "2nd", "Committee", "Report", "3rd", "Other House", "Royal Assent"],
+    ie: ["1st", "2nd", "3rd", "4th", "5th", "Other House", "President signs"]
+  };
+
+  function stageBaseIndex(stage, country){
+    var s = String(stage || "").toLowerCase();
+    if (!s) return -1;
+    if (country === "ie") {
+      if (/\b1st\b/.test(s) || /first stage/.test(s)) return 0;
+      if (/\b2nd\b/.test(s) || /second stage/.test(s)) return 1;
+      if (/\b3rd\b/.test(s) || /third stage/.test(s) || /committee/.test(s)) return 2;
+      if (/\b4th\b/.test(s) || /fourth stage/.test(s) || /report/.test(s)) return 3;
+      if (/\b5th\b/.test(s) || /fifth stage/.test(s) || /final/.test(s)) return 4;
+      return -1;
+    }
+    // UK (default)
+    if (/consideration/.test(s)) return 5;
+    if (/1st reading/.test(s)) return 0;
+    if (/2nd reading/.test(s)) return 1;
+    if (/committee/.test(s)) return 2;
+    if (/report/.test(s)) return 3;
+    if (/3rd reading/.test(s)) return 4;
+    return -1;
+  }
+
+  // Bill types. UK ones come from the Parliament Bills API (/BillTypes) as
+  // numbers. Irish ones come from the Oireachtas API as strings: the updater
+  // saves billType "government" (no flag, like a UK Government bill) or
+  // "private-member". There is no Money Bill type in either list, so none
+  // is shown. note = shown to the voter;
+  // noTimeline = the standard route does not apply, so no timeline is drawn.
+  var BILL_TYPES = {
+    2: { name: "Private Member's Bill", note: "Private Members' bills follow the usual stages, but many stall before becoming law." },
+    5: { name: "Private Member's Bill", note: "Private Members' bills follow the usual stages, but many stall before becoming law." },
+    7: { name: "Private Member's Bill", note: "Private Members' bills follow the usual stages, but many stall before becoming law." },
+    8: { name: "Private Member's Bill", note: "Private Members' bills follow the usual stages, but many stall before becoming law." },
+    3: { name: "Consolidation Bill", note: "This bill tidies up existing law rather than changing it." },
+    4: { name: "Hybrid Bill", note: "Hybrid bills go through a different process, so no standard timeline is shown.", noTimeline: true },
+    6: { name: "Private Bill", note: "Private bills go through a different process, so no standard timeline is shown.", noTimeline: true },
+    9: { name: "Draft Bill", note: "A draft bill is published for scrutiny first, so it has no standard timeline yet.", noTimeline: true },
+    10: { name: "Supply and Appropriation Bill", note: "This bill authorises government spending." },
+    "private-member": { name: "Private Member's Bill", note: "Private Members' bills follow the usual stages, but many stall before becoming law." }
+  };
+
+  function billTypeFlagHtml(info){
+    if (!info) return "";
+    return '<p class="tl-flag"><b>' + esc(info.name) + '</b> — ' + esc(info.note) + '</p>';
+  }
+
+  function timelineBarHtml(issue){
+    if (!issue.stage && !issue.isAct) return "";
+    var country = issue.sourceCountry === "ie" ? "ie" : "uk";
+    // US ballots have no stage data in this app; never draw a UK/IE timeline for them.
+    if (issue.sourceCountry === "us") return "";
+    if (issue.source === "US Congress") return "";
+    var steps = TIMELINES[country];
+    var short = TIMELINE_SHORT[country];
+    var current, houseLine;
+    // UK: commons / lords. Ireland: dail / seanad — the updater saves the
+    // short names "Dáil" / "Seanad", but accept the full "Dáil Éireann" /
+    // "Seanad Éireann" and the unaccented spellings too, just in case.
+    var houses = { commons: 1, lords: 1, "dáil": 1, dail: 1, "dáil éireann": 1, seanad: 1, "seanad éireann": 1 };
+    var stageH = String(issue.stageHouse || "").toLowerCase();
+    var originH = String(issue.originatingHouse || "").toLowerCase();
+    // Second House = the bill has left the House it started in (both houses
+    // known and different). Stages named "consideration of amendments" happen
+    // back in the first House, so they never count as the second House.
+    var inSecondHouse = !!(houses[stageH] && houses[originH] && stageH !== originH);
+    if (issue.isAct) {
+      current = steps.length - 1;
+      houseLine = "Passed — now law";
+    } else {
+      var base = stageBaseIndex(issue.stage, country);
+      if (base < 0) return "";
+      if (base === 5) {
+        // Back with the first House to consider the other House's amendments.
+        current = 5;
+      } else if (inSecondHouse) {
+        // Draw the second House properly: the first House is done, then the
+        // real stage in the second House is the current one:
+        //   [first House done] 1st, 2nd, Committee, Report, 3rd, Royal Assent
+        short = [issue.originatingHouse].concat(short.slice(0, 5), [short[6]]);
+        steps = short;
+        current = 1 + base;
+      } else {
+        current = base;
+      }
+      houseLine = "Now in " + (issue.stageHouse ? "the " + issue.stageHouse : "Parliament") +
+        " · " + issue.stage; // escaped once, where it is used below
+    }
+    var n = steps.length;
+    var fillPct = n > 1 ? Math.round((current / (n - 1)) * 100) : 100;
+    // Dots are tappable only when this ballot carries stageOutcomes data
+    // (Irish ballots refreshed by the updater). Ballots without it keep
+    // today's plain spans — no outcome line, no behaviour change.
+    var interactive = issue.sourceCountry === "ie" && issue.stageOutcomes && issue.stageOutcomes.length > 0;
+    var dots = "", labels = "";
+    for (var i = 0; i < n; i++) {
+      var cls = i < current ? "done" : (i === current ? "current" : "");
+      if (interactive && dotOutcome(issue, i)) {
+        dots += '<button type="button" class="tl-dot ' + cls + '" data-dot="' + i + '" aria-label="' + esc(short[i]) + ' stage outcome" aria-expanded="' + (dotOpen[issue.id] === i) + '"></button>';
+      } else {
+        dots += '<span class="tl-dot ' + cls + '"></span>';
+      }
+      labels += '<span class="' + cls + '">' + esc(short[i]) + '</span>';
+    }
+    var outcomeHtml = "";
+    if (interactive && typeof dotOpen[issue.id] === "number") {
+      outcomeHtml = dotOutcomeHtml(issue, dotOpen[issue.id]);
+    }
+    return '<div class="timeline" role="group" aria-label="Bill progress: ' + esc(houseLine) + '">' +
+      '<p class="tl-house">' + (issue.isAct ? "<b>Passed — now law</b>" : "Bill progress — <b>" + esc(houseLine) + "</b>") + '</p>' +
+      '<div class="tl-track"><div class="tl-fill" style="width:' + fillPct + '%"></div></div>' +
+      '<div class="tl-dots">' + dots + '</div>' +
+      '<div class="tl-labels">' + labels + '</div>' +
+      outcomeHtml +
+    '</div>';
+  }
+
+  // Government bills (type 1), unknown types and old ballots get no flag.
+  function timelineHtml(issue){
+    var info = (issue.sourceCountry === "us" || issue.source === "US Congress")
+      ? null : (BILL_TYPES[issue.billType] || null);
+    var bar = (info && info.noTimeline) ? "" : timelineBarHtml(issue);
+    return billTypeFlagHtml(info) + bar;
+  }
+
+  // --- Tap-a-dot stage outcomes ---
+  // Which timeline dot's outcome is showing, per ballot (issue id -> dot
+  // index). Kept across re-renders so a vote or a live update does not
+  // close the outcome line.
+  var dotOpen = {};
+
+  function formatDay(dateStr){
+    var d = new Date(String(dateStr || "").slice(0, 10) + "T00:00:00Z");
+    if (isNaN(d)) return String(dateStr || "");
+    var months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    return d.getUTCDate() + " " + months[d.getUTCMonth()] + " " + d.getUTCFullYear();
+  }
+
+  // What a timeline dot stands for, or null when it has nothing to show.
+  // Returns { entry } for a stage dot, or { enacted: true } for the last
+  // dot of a bill that has become law. The timeline has 7 dots; the
+  // bill's stages are progressStage 1-9. First House: dot = prog - 1.
+  // Second House (the first House is collapsed into dot 0): dot 0 stands
+  // for the whole first House; dots 2-5 are prog 6-9; dot 1 ("1st") has
+  // no stage, because the second House skips First Stage. The last dot
+  // is the signing step, not a stage — for an enacted bill it shows the
+  // passed outcome instead.
+  // A dot that stands for a whole House (the collapsed first House, or
+  // "Other House" on an enacted bill) shows that House's deciding vote
+  // when exactly one of its stages was decided by a recorded division —
+  // that is the vote worth seeing (e.g. Broadcasting's Second Stage,
+  // carried 102–44, which would otherwise be hidden inside the collapsed
+  // first House) — otherwise it shows the House's last stage.
+  function dotOutcome(issue, dotIndex){
+    var outs = issue.stageOutcomes || [];
+    if (!outs.length || issue.sourceCountry !== "ie") return null;
+    var n = 7;
+    function houseEntry(list){
+      if (!list.length) return null;
+      var voted = list.filter(function(o){ return typeof o.forVotes === "number" && typeof o.againstVotes === "number"; });
+      if (voted.length === 1) return voted[0];
+      var last = null;
+      list.forEach(function(o){ if (!last || o.prog > last.prog) last = o; });
+      return last;
+    }
+    function byProg(p){
+      var hit = null;
+      outs.forEach(function(o){ if (o.prog === p) hit = o; });
+      return hit;
+    }
+    var firstHouse = outs.filter(function(o){ return o.prog <= 5; });
+    var secondHouse = outs.filter(function(o){ return o.prog >= 6; });
+    if (issue.isAct) {
+      if (dotIndex === n - 1) return { enacted: true };
+      if (dotIndex === 5) {
+        var e = houseEntry(secondHouse);
+        return e ? { entry: e } : null;
+      }
+      if (dotIndex > 4) return null;
+      var h = byProg(dotIndex + 1);
+      return h ? { entry: h } : null;
+    }
+    var houses = { commons: 1, lords: 1, "dáil": 1, dail: 1, "dáil éireann": 1, seanad: 1, "seanad éireann": 1 };
+    var stageH = String(issue.stageHouse || "").toLowerCase();
+    var originH = String(issue.originatingHouse || "").toLowerCase();
+    var inSecondHouse = !!(houses[stageH] && houses[originH] && stageH !== originH);
+    if (inSecondHouse) {
+      if (dotIndex === 0) {
+        var e0 = houseEntry(firstHouse);
+        return e0 ? { entry: e0 } : null;
+      }
+      if (dotIndex === 1 || dotIndex === 6) return null;
+      var hs = byProg(dotIndex + 4);
+      return hs ? { entry: hs } : null;
+    }
+    if (dotIndex > 4) return null;
+    var hf = byProg(dotIndex + 1);
+    return hf ? { entry: hf } : null;
+  }
+
+  // The small outcome line under the timeline for one tapped dot.
+  // Completed dot with tallies: "Second Stage · Dáil — 10 Jun 2026 —
+  // Carried, 102–44". Completed dot without: "Passed — no recorded
+  // vote". Current (green) dot: "In progress". There is deliberately
+  // no link here: the debate-record URLs in the feed are AKN URIs that
+  // return 403 in a normal browser. Returns "" when there is nothing
+  // honest to show.
+  function dotOutcomeHtml(issue, dotIndex){
+    var info = dotOutcome(issue, dotIndex);
+    if (!info) return "";
+    if (info.enacted) {
+      return '<p class="tl-outcome"><b>President signs</b> — Passed — now law</p>';
+    }
+    var o = info.entry;
+    var label = esc(o.stage) + (o.house ? " · " + esc(o.house) : "");
+    var when = o.date ? formatDay(o.date) : "";
+    var head = "<b>" + label + "</b>" + (when ? " — " + when : "");
+    var body;
+    if (o.outcome === "in-progress") {
+      body = '<span class="tl-outcome-current">In progress</span>';
+    } else if (o.outcome === "carried" || o.outcome === "lost") {
+      var tallies = (typeof o.forVotes === "number" && typeof o.againstVotes === "number")
+        ? ", " + o.forVotes + "–" + o.againstVotes : "";
+      body = (o.outcome === "carried" ? "Carried" : "Lost") + tallies;
+    } else {
+      body = "Passed — no recorded vote";
+    }
+    return '<p class="tl-outcome">' + head + " — " + body + "</p>";
+  }
+
+  // "No movement" note: shown only for ballots flagged stale by the updater.
+  // Ballots without the flag show nothing new.
+  function staleNoteHtml(issue){
+    // A bill that has become law has finished, not stalled.
+    if (!issue.stale || issue.isAct) return "";
+    var when = "No movement in over a year";
+    if (issue.lastMovement) {
+      var d = new Date(issue.lastMovement + "T00:00:00Z");
+      var months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+      when = "No movement since " + (isNaN(d)
+        ? esc(issue.lastMovement)
+        : d.getUTCDate() + " " + months[d.getUTCMonth()] + " " + d.getUTCFullYear());
+    }
+    return '<p class="stale-note">' + when + '</p>';
+  }
+
+  function render(){
+    // Ireland only for now: UK ballots stay in the database (dormant) but are
+    // hidden from the site. Remove this filter to show them again.
+    var issues = buildIssues().filter(function(it){ return it.sourceCountry === "ie"; });
+
+    var cast = 0, total = 0;
+    issues.forEach(function(it){
+      if (it.myVote) cast++;
+      total += it.votesFor + it.votesAgainst;
+    });
+    document.getElementById("statIssues").textContent = issues.length;
+    document.getElementById("statCast").textContent = cast;
+    document.getElementById("statTotal").textContent = total;
+    document.getElementById("ballotCount").textContent =
+      !loaded() ? "" : (issues.length === 1 ? "1 issue" : issues.length + " issues");
+    document.getElementById("resetAllBtn").disabled = (cast === 0);
+
+    loadingEl.hidden = loaded();
+    emptyEl.hidden = !(loaded() && issues.length === 0);
+    listEl.innerHTML = "";
+    if (!loaded()) return;
+
+    issues.forEach(function(issue){
+      var t = issue.votesFor + issue.votesAgainst;
+      var pct = t === 0 ? 0 : Math.round((issue.votesFor / t) * 100);
+
+      var card = document.createElement("article");
+      card.className = "issue";
+      card.setAttribute("data-id", issue.id);
+
+      var statusHtml;
+      if (issue.myVote === "for") statusHtml = 'You voted <b class="for">For</b>';
+      else if (issue.myVote === "against") statusHtml = 'You voted <b class="against">Against</b>';
+      else statusHtml = "You haven't voted on this one yet";
+
+      var tagHtml;
+      if (!issue.custom) tagHtml = '<span class="tag">Ballot</span>';
+      else if (issue.mine) tagHtml = '<span class="tag yours">Added by you</span>';
+      else tagHtml = '<span class="tag">Added</span>';
+
+      card.innerHTML =
+        '<div class="issue-top">' +
+          '<div><h3>' + esc(issue.title) + '</h3></div>' +
+          tagHtml +
+        '</div>' +
+        (issue.summary ? '<p class="summary">' + esc(issue.summary) + '</p>' : '') +
+        timelineHtml(issue) +
+        staleNoteHtml(issue) +
+        '<div class="tally">' +
+          '<div class="tally-track' + (t === 0 ? ' empty' : '') + '" aria-hidden="true"><div class="tally-for" style="width:' + pct + '%"></div></div>' +
+          '<div class="tally-meta">' +
+            '<span class="for-t">For · ' + issue.votesFor + (t ? ' (' + pct + '%)' : '') + '</span>' +
+            '<span><b>' + t + '</b> ' + (t === 1 ? 'vote' : 'votes') + ' in total</span>' +
+            '<span class="against-t">Against · ' + issue.votesAgainst + (t ? ' (' + (100 - pct) + '%)' : '') + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="vote-row">' +
+          '<button type="button" class="vote-btn for' + (issue.myVote === "for" ? ' selected' : '') + '" data-vote="for" data-id="' + esc(issue.id) + '" aria-pressed="' + (issue.myVote === "for") + '">✓ For <span class="count">' + issue.votesFor + '</span></button>' +
+          '<button type="button" class="vote-btn against' + (issue.myVote === "against" ? ' selected' : '') + '" data-vote="against" data-id="' + esc(issue.id) + '" aria-pressed="' + (issue.myVote === "against") + '">✕ Against <span class="count">' + issue.votesAgainst + '</span></button>' +
+        '</div>' +
+        '<div class="your-vote">' +
+          '<span class="status">' + statusHtml + '</span>' +
+          '<span>' +
+            (issue.myVote ? '<button type="button" class="btn btn-reset" data-reset="' + esc(issue.id) + '">Reset vote</button>' : '') +
+            (issue.custom && issue.mine ? '<button type="button" class="btn-remove" data-remove="' + esc(issue.id) + '">Remove issue</button>' : '') +
+          '</span>' +
+        '</div>';
+
+      listEl.appendChild(card);
+    });
+    // If the detail panel is open, refresh it from the same fresh data
+    // (e.g. after a vote cast inside the panel).
+    if (modalOpen) refreshModal();
+  }
+
+  function writeError(){
+    toast("Couldn't save that — check your connection and try again.");
+  }
+
+  function castVote(issueId, side){
+    if (!db) { writeError(); return; }
+    var myRef = db.ref("votes/" + issueId + "/" + voterId);
+    var current = buildIssues().filter(function(i){ return i.id === issueId; })[0];
+    if (current && current.myVote === side){
+      // Tapping the same side again also resets — same as the Reset vote button.
+      myRef.remove().then(function(){
+        toast("Vote reset — you're back to undecided.");
+      }, writeError);
+      return;
+    }
+    myRef.set(side).then(function(){
+      toast(side === "for" ? "Vote counted: For" : "Vote counted: Against");
+    }, writeError);
+  }
+
+  function retractVote(issueId){
+    if (!db) { writeError(); return; }
+    db.ref("votes/" + issueId + "/" + voterId).remove().then(function(){
+      toast("Vote reset — you're back to undecided.");
+    }, writeError);
+  }
+
+  // --- Detail view ---
+  // Tapping a card (title, summary or timeline — not a button) opens a
+  // panel with the fuller detail. Voting buttons keep working exactly as
+  // they do on the card, and never open the panel.
+  var modalBackdropEl = document.getElementById("modalBackdrop");
+  var modalBodyEl = document.getElementById("modalBody");
+  var modalOpen = false;
+  var modalIssueId = null;
+  var modalPushed = false; // true while the panel owns a history entry
+
+  // Split the plain-English detail into one bullet per sentence, so the
+  // panel reads as a short set list. Split after . ! ? only when a new
+  // sentence starts, so "1.5 million" or "No. 3" is not chopped in half.
+  function plainDetailSentences(text){
+    var s = String(text || "").replace(/\s+/g, " ").trim();
+    if (!s) return [];
+    return s.split(/(?<=[.!?])\s+(?=[A-Z\u00C0-\u00DE"'])/)
+      .map(function(p){ return p.trim(); })
+      .filter(function(p){ return p; });
+  }
+
+  function detailBulletsHtml(issue){
+    var lis = plainDetailSentences(issue.plainDetail)
+      .map(function(p){ return "<li>" + esc(p) + "</li>"; }).join("");
+    if (issue.sponsor) lis += '<li>Sponsored by ' + esc(issue.sponsor) + '</li>';
+    if (!lis) return "";
+    return '<ul class="detail-bullets">' + lis + '</ul>';
+  }
+
+  function modalBodyHtml(issue){
+    var t = issue.votesFor + issue.votesAgainst;
+    var pct = t === 0 ? 0 : Math.round((issue.votesFor / t) * 100);
+    var statusHtml;
+    if (issue.myVote === "for") statusHtml = 'You voted <b class="for">For</b>';
+    else if (issue.myVote === "against") statusHtml = 'You voted <b class="against">Against</b>';
+    else statusHtml = "You haven't voted on this one yet";
+    // When a plain-English detail exists, the panel shows it as bullets
+    // and drops the short summary — otherwise it would just restate the
+    // summary. The sponsor is its own bullet. Without a plain detail, the
+    // panel falls back to today's layout: summary + legal long title under
+    // "The bill in full"; the official wording lives behind the
+    // "Read the official bill" link.
+    var html = '<h2 id="modalTitle">' + esc(issue.title) + '</h2>';
+    if (issue.plainDetail) {
+      html += detailBulletsHtml(issue);
+    } else {
+      var fullText = issue.detail || "";
+      html +=
+        (issue.summary ? '<p class="summary">' + esc(issue.summary) + '</p>' : '') +
+        (fullText ? '<p class="detail-label">The bill in full</p><p class="detail">' + esc(fullText) + '</p>' : '') +
+        (issue.sponsor ? '<p class="sponsor">Sponsored by ' + esc(issue.sponsor) + '</p>' : '');
+    }
+    html +=
+      timelineHtml(issue) +
+      staleNoteHtml(issue) +
+      '<div class="tally">' +
+        '<div class="tally-track' + (t === 0 ? ' empty' : '') + '" aria-hidden="true"><div class="tally-for" style="width:' + pct + '%"></div></div>' +
+        '<div class="tally-meta">' +
+          '<span class="for-t">For · ' + issue.votesFor + (t ? ' (' + pct + '%)' : '') + '</span>' +
+          '<span><b>' + t + '</b> ' + (t === 1 ? 'vote' : 'votes') + ' in total</span>' +
+          '<span class="against-t">Against · ' + issue.votesAgainst + (t ? ' (' + (100 - pct) + '%)' : '') + '</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="vote-row">' +
+        '<button type="button" class="vote-btn for' + (issue.myVote === "for" ? ' selected' : '') + '" data-vote="for" data-id="' + esc(issue.id) + '" aria-pressed="' + (issue.myVote === "for") + '">✓ For <span class="count">' + issue.votesFor + '</span></button>' +
+        '<button type="button" class="vote-btn against' + (issue.myVote === "against" ? ' selected' : '') + '" data-vote="against" data-id="' + esc(issue.id) + '" aria-pressed="' + (issue.myVote === "against") + '">✕ Against <span class="count">' + issue.votesAgainst + '</span></button>' +
+      '</div>' +
+      '<div class="your-vote">' +
+        '<span class="status">' + statusHtml + '</span>' +
+        '<span>' +
+          (issue.myVote ? '<button type="button" class="btn btn-reset" data-reset="' + esc(issue.id) + '">Reset vote</button>' : '') +
+        '</span>' +
+      '</div>';
+    // Only link http(s) addresses (the value comes from the database).
+    if (issue.sourceUrl && /^https?:\/\//i.test(issue.sourceUrl)) {
+      html += '<p class="source">Source: ' + esc(issue.source || "Official bill page") +
+        ' — <a href="' + esc(issue.sourceUrl) + '" target="_blank" rel="noopener">Read the official bill</a></p>';
+    } else if (issue.source) {
+      html += '<p class="source">Source: ' + esc(issue.source) + '</p>';
+    }
+    return html;
+  }
+
+  function refreshModal(){
+    if (!modalOpen || !modalIssueId) return;
+    var issue = buildIssues().filter(function(i){ return i.id === modalIssueId; })[0];
+    if (!issue) { closeDetail(true); return; }
+    modalBodyEl.innerHTML = modalBodyHtml(issue);
+  }
+
+  function openDetail(issueId){
+    var issue = buildIssues().filter(function(i){ return i.id === issueId; })[0];
+    if (!issue) return;
+    modalIssueId = issueId;
+    modalBodyEl.innerHTML = modalBodyHtml(issue);
+    modalBackdropEl.hidden = false;
+    modalOpen = true;
+    document.body.style.overflow = "hidden";
+    // So the phone back button closes the panel instead of leaving the page.
+    try {
+      history.pushState({ votingModal: true }, "");
+      modalPushed = true;
+    } catch (e) { modalPushed = false; }
+  }
+
+  function closeDetail(fromPop){
+    if (!modalOpen) return;
+    modalBackdropEl.hidden = true;
+    modalOpen = false;
+    modalIssueId = null;
+    document.body.style.overflow = "";
+    if (modalPushed && !fromPop) {
+      // Go back through the entry pushState added; popstate closes the panel.
+      modalPushed = false;
+      try { history.back(); } catch (e) {}
+    } else {
+      modalPushed = false;
+    }
+  }
+
+  document.getElementById("modalCloseBtn").addEventListener("click", function(){
+    closeDetail(false);
+  });
+  modalBackdropEl.addEventListener("click", function(e){
+    // Tap outside the panel (on the dimmed backdrop) closes it.
+    if (e.target === modalBackdropEl) closeDetail(false);
+  });
+  // The panel has its own vote/reset buttons — same actions as the card's.
+  modalBackdropEl.addEventListener("click", function(e){
+    // A link inside the panel (e.g. the official-bill link) follows
+    // the link only.
+    if (e.target.closest("a")) return;
+    // Tapping a timeline dot inside the panel shows (or hides) that
+    // stage's outcome, the same as on the card.
+    var dotBtn = e.target.closest("[data-dot]");
+    if (dotBtn){
+      var dotIdx = parseInt(dotBtn.getAttribute("data-dot"), 10);
+      var dotIssue = buildIssues().filter(function(i){ return i.id === modalIssueId; })[0];
+      if (dotIssue && dotOutcome(dotIssue, dotIdx)) {
+        dotOpen[modalIssueId] = (dotOpen[modalIssueId] === dotIdx) ? null : dotIdx;
+        refreshModal();
+      }
+      return;
+    }
+    // Tapping elsewhere on the timeline hides the outcome line.
+    if (e.target.closest(".timeline") && dotOpen[modalIssueId] !== null && dotOpen[modalIssueId] !== undefined){
+      dotOpen[modalIssueId] = null;
+      refreshModal();
+      return;
+    }
+    var voteBtn = e.target.closest("[data-vote]");
+    if (voteBtn){
+      castVote(voteBtn.getAttribute("data-id"), voteBtn.getAttribute("data-vote"));
+      return;
+    }
+    var resetBtn = e.target.closest("[data-reset]");
+    if (resetBtn) retractVote(resetBtn.getAttribute("data-reset"));
+  });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape" && modalOpen) closeDetail(false);
+  });
+  window.addEventListener("popstate", function(){
+    if (modalOpen) closeDetail(true);
+  });
+
+  listEl.addEventListener("click", function(e){
+    // Tapping a timeline dot shows (or hides) what happened at that
+    // stage. It never opens the detail panel.
+    var dotBtn = e.target.closest("[data-dot]");
+    if (dotBtn){
+      var dotCard = dotBtn.closest(".issue");
+      if (dotCard){
+        var dotId = dotCard.getAttribute("data-id");
+        var dotIdx = parseInt(dotBtn.getAttribute("data-dot"), 10);
+        var dotIssue = buildIssues().filter(function(i){ return i.id === dotId; })[0];
+        if (dotIssue && dotOutcome(dotIssue, dotIdx)) {
+          dotOpen[dotId] = (dotOpen[dotId] === dotIdx) ? null : dotIdx;
+          render();
+        }
+      }
+      return;
+    }
+    var voteBtn = e.target.closest("[data-vote]");
+    if (voteBtn){
+      castVote(voteBtn.getAttribute("data-id"), voteBtn.getAttribute("data-vote"));
+      return;
+    }
+    var resetBtn = e.target.closest("[data-reset]");
+    if (resetBtn){
+      retractVote(resetBtn.getAttribute("data-reset"));
+      return;
+    }
+    var removeBtn = e.target.closest("[data-remove]");
+    if (removeBtn && db){
+      var id = removeBtn.getAttribute("data-remove");
+      var updates = {};
+      updates["issues/" + id] = null;
+      updates["votes/" + id] = null;
+      db.ref().update(updates).then(function(){
+        toast("Issue removed from the ballot.");
+      }, writeError);
+      return;
+    }
+    // A link inside a card follows the link only — it never opens the
+    // detail panel.
+    if (e.target.closest("a")) return;
+    // Any other tap on a card opens its detail panel.
+    var cardEl = e.target.closest(".issue");
+    if (cardEl) openDetail(cardEl.getAttribute("data-id"));
+  });
+
+  document.getElementById("resetAllBtn").addEventListener("click", function(){
+    if (!db) { writeError(); return; }
+    var updates = {};
+    var any = false;
+    buildIssues().forEach(function(it){
+      if (it.myVote){ updates["votes/" + it.id + "/" + voterId] = null; any = true; }
+    });
+    if (!any) return;
+    db.ref().update(updates).then(function(){
+      toast("All your votes have been reset.");
+    }, writeError);
+  });
+
+  function setSync(state, text){
+    syncStatEl.className = "stat sync" + (state ? " " + state : "");
+    syncTextEl.textContent = text;
+  }
+
+  function seedStarters(){
+    return; // seeding removed 2026-12-03: starters were deleted on purpose
+    if (seedAttempted || !db) return;
+    seedAttempted = true;
+    STARTERS.forEach(function(s){
+      if (!issuesData || !issuesData[s.id]){
+        db.ref("issues/" + s.id).set({
+          title: s.title,
+          summary: s.summary,
+          custom: false,
+          createdBy: "starter",
+          sortKey: s.sortKey
+        });
+      }
+    });
+  }
+
+  function init(){
+    if (typeof firebase === "undefined" || !firebase.database){
+      noticeEl.hidden = false;
+      loadingEl.hidden = true;
+      setSync("offline", "Not connected");
+      return;
+    }
+    try {
+      firebase.initializeApp({ databaseURL: DB_URL });
+      db = firebase.database();
+    } catch (e) {
+      noticeEl.hidden = false;
+      loadingEl.hidden = true;
+      setSync("offline", "Not connected");
+      return;
+    }
+
+    db.ref(".info/connected").on("value", function(snap){
+      if (snap.val() === true) setSync("live", "Shared tally · Live");
+      else setSync("offline", "Offline — reconnecting…");
+    });
+
+    db.ref("issues").on("value", function(snap){
+      issuesData = snap.val() || {};
+      render();
+    }, function(){
+      noticeEl.hidden = false;
+    });
+
+    db.ref("votes").on("value", function(snap){
+      votesData = snap.val() || {};
+      render();
+    }, function(){
+      noticeEl.hidden = false;
+    });
+  }
+
+  render();
+  init();
+})();
+</script>
+</body>
+</html>
